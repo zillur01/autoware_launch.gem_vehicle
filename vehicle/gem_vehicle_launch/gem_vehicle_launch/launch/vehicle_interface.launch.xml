@@ -1,6 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <launch>
   <arg name="vehicle_id" default="$(env VEHICLE_ID default)"/>
+  <!-- PACMod2 driver comes from gem_ws (source gem_ws/install before autoware_ws/install).
+       Do NOT run pacmod2_game_control (joystick) at the same time as Autoware is engaged. -->
+  <arg name="launch_pacmod_driver" default="true"/>
+  <arg name="pacmod_socketcan_device" default="can0"/>
+  <arg name="gem_raw_vehicle_cmd_converter_param_path" default="$(find-pkg-share gem_vehicle_launch)/config/raw_vehicle_cmd_converter.param.yaml"/>
+
+  <!-- PACMod2 CAN driver (publishes /pacmod/*_rpt, subscribes /pacmod/*_cmd) -->
+  <group if="$(var launch_pacmod_driver)">
+    <include file="$(find-pkg-share pacmod2)/launch/pacmod2.launch.xml">
+      <arg name="use_kvaser" value="false"/>
+      <arg name="use_socketcan" value="true"/>
+      <arg name="socketcan_device" value="$(var pacmod_socketcan_device)"/>
+    </include>
+  </group>
+
+  <!-- Autoware <-> PACMod2 -->
+  <include file="$(find-pkg-share gem_pacmod2_interface)/launch/gem_pacmod2_interface.launch.xml"/>
+
+  <!-- target acceleration -> pedal percentage (accel_map.csv / brake_map.csv) -->
+  <node pkg="autoware_raw_vehicle_cmd_converter" exec="autoware_raw_vehicle_cmd_converter_node" name="raw_vehicle_cmd_converter" output="screen">
+    <param from="$(var gem_raw_vehicle_cmd_converter_param_path)" allow_substs="true"/>
+    <remap from="~/input/control_cmd" to="/control/command/control_cmd"/>
+    <remap from="~/input/odometry" to="/localization/kinematic_state"/>
+    <remap from="~/input/accel" to="/localization/acceleration"/>
+    <!-- convert_actuation_to_steering_status is false: the converter only READS steering_status;
+         gem_pacmod2_interface is its sole publisher. -->
+    <remap from="~/input/steering" to="/vehicle/status/steering_status"/>
+    <remap from="~/input/actuation_status" to="/vehicle/status/actuation_status"/>
+    <remap from="~/input/operation_mode_state" to="/system/operation_mode/state"/>
+    <remap from="~/output/actuation_cmd" to="/control/command/actuation_cmd"/>
+  </node>
 
   <!-- /joint_states for the steering hinges and wheels of gem_vehicle_description/urdf/vehicle.xacro -->
   <include file="$(find-pkg-share gem_vehicle_launch)/launch/joint_state_publisher.launch.xml"/>

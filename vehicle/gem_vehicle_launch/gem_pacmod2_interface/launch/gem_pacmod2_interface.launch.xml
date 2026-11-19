@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="param_path" default="$(find-pkg-share gem_pacmod2_interface)/config/gem_pacmod2_interface.param.yaml"/>
+  <arg name="vehicle_info_param_file" default="$(find-pkg-share gem_vehicle_description)/config/vehicle_info.param.yaml"/>
+
+  <node pkg="gem_pacmod2_interface" exec="gem_pacmod2_interface" name="gem_pacmod2_interface" output="screen">
+    <param from="$(var param_path)"/>
+    <param from="$(var vehicle_info_param_file)"/>
+  </node>
+</launch>

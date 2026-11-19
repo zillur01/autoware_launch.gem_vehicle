@@ -9,4 +9,4 @@
     left_overhang: 0.128 # between left wheel center and vehicle left
     right_overhang: 0.128 # between right wheel center and vehicle right
     vehicle_height: 2.5
-    max_steer_angle: 0.70 # [rad]
+    max_steer_angle: 0.61 # [rad] 35 deg, matches joystick/pure_pursuit limit in gem_pacmod2_interface

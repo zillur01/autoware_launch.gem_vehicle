@@ -1,0 +1,35 @@
+/**:
+  ros__parameters:
+    base_frame_id: "base_link"
+    loop_rate: 30.0
+    command_timeout_ms: 1000 # brake if control/actuation cmd older than this while engaged
+    report_timeout_s: 1.0 # disengage if /pacmod/global_rpt older than this
+    engage_timeout_s: 3.0 # give up if PACMod2 does not report enabled after an engage request
+    disengage_publish_time_s: 1.0 # keep sending enable=false this long after disengaging
+
+    # Speed source: "vehicle_speed" (/pacmod/vehicle_speed_rpt, m/s, used by pure_pursuit)
+    # or "wheel_speed" (rear wheels of /pacmod/wheel_speed_rpt * wheel_radius * wheel_speed_scale).
+    # The pacmod2 driver's wheel-speed scaling is unverified: compare both before switching.
+    speed_source: "vehicle_speed"
+    wheel_speed_scale: 1.0
+
+    # Steering: wheel[deg] = c1*|tire[deg]| + c2*tire[deg]^2 (front2steer() in gem_gnss_control).
+    # Limits match the joystick (pacmod2_game_control MAX_ROT_RAD_DEFAULT, 35 deg tire clamp).
+    steer_map_c1: 21.775
+    steer_map_c2: -0.1084
+    max_tire_angle_deg: 35.0
+    max_steering_wheel: 10.9956 # [rad]
+    steering_wheel_rate: 3.3 # [rad/s] joystick steering_max_speed
+    steering_offset: 0.0 # [rad] tire angle offset
+
+    # Pedals are PACMod2 percentages [0..1]
+    max_throttle: 0.5
+    max_brake: 0.8
+    emergency_brake: 0.7
+    max_velocity: 5.0 # [m/s] throttle is cut at or above this speed
+
+    # Gear
+    brake_for_shift: 0.6 # brake held while stopped and shifting
+    shift_brake_threshold: 0.5 # send shift only once brake_rpt.output reaches this
+    margin_time_for_gear_change: 2.0
+    park_as_neutral: true # Autoware PARK -> PACMod2 NEUTRAL (what pure_pursuit uses when stopped)
