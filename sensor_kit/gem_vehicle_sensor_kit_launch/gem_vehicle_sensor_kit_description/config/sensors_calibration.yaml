@@ -1,8 +1,11 @@
+# base_link (rear axle center projected onto the ground) -> sensor_kit_base_link.
+# sensor_kit_base_link is the GEM body frame (gem_body_link in gem_description/urdf/e4/gem_e4.urdf.xacro):
+#   rear axle center in body frame (-1.2904, 0.0005, 0.027); wheel radius 0.295 -> ground at z = -0.268
 base_link:
   sensor_kit_base_link:
-    x: 0.0
-    y: 0.0
-    z: 0.0
+    x: 1.2904
+    y: -0.0005
+    z: 0.268
     roll: 0.0
     pitch: 0.0
     yaw: 0.0

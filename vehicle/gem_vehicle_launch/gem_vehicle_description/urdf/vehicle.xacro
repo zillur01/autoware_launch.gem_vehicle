@@ -3,12 +3,13 @@
   <!--
     Polaris GEM e4 vehicle model for Autoware.
 
-    Meshes and part poses come from gem_description/urdf/e4/gem_e4.urdf.xacro (gem_ws). That model's
-    origin ("gem_body_link" here) is the middle of the wheelbase at wheel-axle height - 0.027 m.
-    Autoware requires base_link at the rear axle center projected onto the ground, so the whole body
-    is attached to base_link with a fixed offset:
-      rear axle in the GEM frame: x = -1.2904, z = 0.027; wheel radius 0.295 -> ground at z = -0.268
-      => base_link -> gem_body_link = (1.2904, 0, 0.268)
+    Meshes and part poses come from gem_description/urdf/e4/gem_e4.urdf.xacro (gem_ws), which uses
+    the same frame layout as Autoware - base_link is the rear axle center projected onto the ground,
+    and gem_body_link (middle of the wheelbase, 0.268 m above ground) carries all body parts.
+      rear axle in the body frame = (-1.2904, 0.0005, 0.027); wheel radius 0.295
+      => base_link -> gem_body_link = (1.2904, -0.0005, 0.268)
+    gem_body_link coincides with sensor_kit_base_link (see gem_vehicle_sensor_kit_description
+    config/sensors_calibration.yaml); keep the two offsets in sync.
 
     Sensors (Ouster, Livox, cameras, OAK, IMU, GNSS) are NOT defined here; their frames come from
     gem_vehicle_sensor_kit_description. Only their housings are drawn here as visual-only links.
@@ -18,6 +19,7 @@
   -->
   <xacro:property name="mesh_dir" value="package://gem_description/meshes/e4"/>
   <xacro:property name="body_x" value="1.2904"/>
+  <xacro:property name="body_y" value="-0.0005"/>
   <xacro:property name="body_z" value="0.268"/>
 
   <!-- A fixed part with a mesh, attached to gem_body_link with the pose from gem_e4.urdf.xacro -->
@@ -58,7 +60,7 @@
     </visual>
   </link>
   <joint name="gem_body_joint" type="fixed">
-    <origin xyz="${body_x} 0 ${body_z}" rpy="0 0 0"/>
+    <origin xyz="${body_x} ${body_y} ${body_z}" rpy="0 0 0"/>
     <parent link="base_link"/>
     <child link="gem_body_link"/>
   </joint>
@@ -89,7 +91,7 @@
   <xacro:gem_part name="gps_antenna_main_link" mesh="gps_antenna_main_link.STL" xyz="-0.01144 0.6525 1.7" rpy="0 0 0" rgba="0.9 0.8 0.9 1"/>
   <xacro:gem_part name="gps_antenna_aux_link" mesh="gps_antenna_aux_link.STL" xyz="-0.01144 -0.6525 1.7" rpy="0 0 0" rgba="0.9 0.8 0.9 1"/>
   <xacro:gem_part name="front_radar_link" mesh="front_radar_link.STL" xyz="1.835 0 0.35" rpy="0 0 0" rgba="0.8 0.8 0.9 1"/>
-  <xacro:gem_part name="oak_housing_link" mesh="OAK-D-LR.stl" xyz="0.535 0 1.683" rpy="0 0 0" visual_rpy="1.57 0 1.57" rgba="1 1 1 1"/>
+  <xacro:gem_part name="oak_housing_link" mesh="OAK-D-LR.stl" xyz="0.535 0 1.683" rpy="0 0 0.05" visual_rpy="1.57 0 1.57" rgba="1 1 1 1"/>
   <xacro:gem_part name="livox_housing_link" mesh="livox_lidar.STL" xyz="0.4 0 1.78" rpy="0 0.323 0.018" rgba="0.8 0.8 0.9 1"/>
   <xacro:gem_part name="imu_housing_link" mesh="imu_link.STL" xyz="-0.0044387 0 0.18294" rpy="0 0 0" rgba="0.8 0.8 0.9 1"/>
 

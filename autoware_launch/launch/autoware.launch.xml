@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <launch>
   <!-- Essential parameters -->
-  <arg name="map_path" description="point cloud and lanelet2 map directory path"/>
-  <arg name="vehicle_model" default="sample_vehicle" description="vehicle model name"/>
-  <arg name="sensor_model" default="sample_sensor_kit" description="sensor model name"/>
+  <arg name="map_path" default="$(env HOME)/autoware_data/maps/highbay" description="point cloud and lanelet2 map directory path"/>
+  <arg name="vehicle_model" default="gem_vehicle" description="vehicle model name"/>
+  <arg name="sensor_model" default="gem_vehicle_sensor_kit" description="sensor model name"/>
   <arg name="pointcloud_container_name" default="pointcloud_container"/>
   <arg name="data_path" default="$(env HOME)/autoware_data/ml_models" description="packages data and artifacts directory path"/>
 
@@ -74,6 +74,12 @@
       <arg name="config_dir" value="$(find-pkg-share $(var sensor_model)_description)/config"/>
       <arg name="raw_vehicle_cmd_converter_param_path" value="$(find-pkg-share autoware_launch)/config/vehicle/raw_vehicle_cmd_converter/raw_vehicle_cmd_converter.param.yaml"/>
     </include>
+    <!-- GEM steering hinge / wheel /joint_states. On the real vehicle this comes from
+         gem_vehicle_launch/vehicle_interface.launch.xml; in simulation the vehicle interface is not
+         launched, so start it here (it reads the simulator's steering/velocity status). -->
+    <group unless="$(var launch_vehicle_interface)">
+      <include file="$(find-pkg-share gem_vehicle_launch)/launch/joint_state_publisher.launch.xml" if="$(eval &quot;'$(var vehicle_model)' == 'gem_vehicle'&quot;)"/>
+    </group>
   </group>
 
   <!-- System -->
