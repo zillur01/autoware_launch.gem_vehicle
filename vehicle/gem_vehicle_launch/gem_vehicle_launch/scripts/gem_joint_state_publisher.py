@@ -42,7 +42,7 @@ class GemJointStatePublisher(Node):
         self.steering_track = self.declare_parameter('steering_track', 1.308).value
         self.wheel_radius = self.declare_parameter('wheel_radius', 0.295).value
         self.max_hinge_angle = self.declare_parameter('max_hinge_angle', 0.61).value
-        rate = self.declare_parameter('publish_rate', 30.0).value
+        rate = self.declare_parameter('publish_rate', 50.0).value
 
         self.tire_angle = 0.0
         self.velocity = 0.0
