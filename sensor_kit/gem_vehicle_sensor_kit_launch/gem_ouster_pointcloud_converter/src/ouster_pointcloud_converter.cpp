@@ -234,8 +234,8 @@ private:
     uint8_t * out_ptr = out->data.data();
     size_t n_out = 0;
 
-    // Row-major: Ouster rows are beams, so the output is grouped by channel and ordered by
-    // azimuth within each channel, which is what the ring outlier filter expects.
+    // Row-major: Ouster rows are beams, so the output is grouped by channel and, within each
+    // channel, in scan (chronological) order, which is what the ring outlier filter expects.
     for (uint32_t row = 0; row < in->height; ++row) {
       const uint8_t * row_ptr = in_data + static_cast<size_t>(row) * in->row_step;
       for (uint32_t col = 0; col < in->width; ++col) {
@@ -261,7 +261,12 @@ private:
           continue;
         }
 
-        float azimuth = std::atan2(y, x);
+        // Velodyne azimuth convention (x: 0 deg, y: 270 deg), i.e. clockwise seen from above, the
+        // direction the Ouster spins, so azimuth increases along each ring in scan order. The ring
+        // outlier filter requires that: with the counter-clockwise atan2(y, x) every step wraps to
+        // ~360 deg and it drops the whole cloud. See autoware_pointcloud_preprocessor docs
+        // (ring-outlier-filter.md, distortion-corrector.md).
+        float azimuth = std::atan2(-y, x);
         if (azimuth < 0.0F) {
           azimuth += kTwoPi;
         }

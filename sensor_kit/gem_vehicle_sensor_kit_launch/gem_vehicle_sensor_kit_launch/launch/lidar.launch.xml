@@ -9,6 +9,8 @@
   <arg name="ouster_converter_param_path" default="$(find-pkg-share gem_ouster_pointcloud_converter)/config/ouster_pointcloud_converter.param.yaml"/>
   <arg name="ouster_input_pointcloud" default="pointcloud_raw" description="raw Ouster cloud; use /ouster/points when replaying a bag with launch_driver:=false"/>
   <arg name="livox_config_path" default="$(find-pkg-share gem_vehicle_sensor_kit_launch)/config/livox/HAP_config.json"/>
+  <arg name="livox_converter_param_path" default="$(find-pkg-share gem_livox_pointcloud_converter)/config/livox_pointcloud_converter.param.yaml"/>
+  <arg name="livox_input_pointcloud" default="pointcloud_raw" description="raw Livox cloud; use /livox/lidar when replaying a bag with launch_driver:=false"/>
 
   <group>
     <push-ros-namespace namespace="lidar"/>
@@ -76,9 +78,19 @@
           <param name="lvx_file_path" value="/home/livox/livox_test.lvx"/>
           <param name="user_config_path" value="$(var livox_config_path)"/>
           <param name="cmdline_input_bd_code" value="livox0000000001"/>
-          <remap from="livox/lidar" to="pointcloud_raw_ex"/>
+          <remap from="livox/lidar" to="pointcloud_raw"/>
         </node>
       </group>
+
+      <!-- Livox layout -> Autoware PointXYZIRCAEDT layout (pointcloud_raw -> pointcloud_raw_ex) -->
+      <load_composable_node target="$(var target_container)">
+        <composable_node pkg="gem_livox_pointcloud_converter" plugin="gem_livox_pointcloud_converter::LivoxPointCloudConverter" name="livox_pointcloud_converter">
+          <remap from="input" to="$(var livox_input_pointcloud)"/>
+          <remap from="output" to="pointcloud_raw_ex"/>
+          <param from="$(var livox_converter_param_path)"/>
+          <extra_arg name="use_intra_process_comms" value="true"/>
+        </composable_node>
+      </load_composable_node>
 
       <!-- Crop boxes only: the Livox cloud has no ring/channel field, so the ring outlier filter cannot be used -->
       <include file="$(find-pkg-share autoware_sensing_launch)/launch/pointcloud_crop_boxes.launch.xml">

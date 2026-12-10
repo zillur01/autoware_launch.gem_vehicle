@@ -1,0 +1,8 @@
+/**:
+  ros__parameters:
+    # Livox reflectivity is already 0-255 (stored as float32); 1.0 keeps it unchanged.
+    intensity_scale: 1.0
+    # Points closer than / farther than these distances [m] are dropped. The driver's (0, 0, 0)
+    # "no return" placeholders are always dropped.
+    min_distance: 0.0
+    max_distance: 1000.0

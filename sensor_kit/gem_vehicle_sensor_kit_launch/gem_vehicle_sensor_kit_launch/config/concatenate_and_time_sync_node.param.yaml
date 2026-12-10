@@ -16,7 +16,11 @@
                 ]
     output_frame: base_link
     output_point_type: XYZIRC
+    # The Ouster and Livox are not hardware-synchronized (no PTP): their scans are free-running with a
+    # drifting phase (~16 ms apart when measured), so "advanced" timestamp matching never pairs them.
+    # "naive" merges clouds as they arrive within timeout_sec and ignores the offset/noise settings below.
+    # Switch back to "advanced" (with measured offsets) once both lidars are PTP-synced.
     matching_strategy:
-      type: advanced
+      type: naive
       lidar_timestamp_offsets: [0.0, 0.0]
       lidar_timestamp_noise_window: [0.01, 0.01]
