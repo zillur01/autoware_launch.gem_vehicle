@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Accel/brake map calibration for the GEM E4 by manual joystick driving. Autoware is NOT needed.
+     Starts: PACMod2 driver + joystick (gem_ws), gem_pacmod2_interface (status only, never engaged),
+     autoware_accel_brake_map_calibrator (+ RViz plugin).
+     Save maps: ros2 service call /accel_brake_map_calibrator/update_map_dir
+                tier4_vehicle_msgs/srv/UpdateAccelBrakeMap "path: '$HOME/gem_calibration'" -->
+<launch>
+  <arg name="output_dir" default="$(env HOME)/gem_calibration"/>
+  <!-- starting maps that the calibrator corrects -->
+  <arg name="base_map_dir" default="$(find-pkg-share gem_vehicle_launch)/data"/>
+  <arg name="rviz" default="true"/>
+  <!-- joystick: throttle = 0.21 + 0.6 * accel_scale_val * trigger. 0.5 -> max throttle 0.51 and
+       twice the trigger travel per map row, which makes the rows easier to hold. -->
+  <arg name="accel_scale_val" default="0.5"/>
+  <arg name="brake_scale_val" default="1.0"/>
+
+  <!-- PACMod2 driver + joystick (same as basic_launch/dbw_joystick.launch.py) -->
+  <include file="$(find-pkg-share pacmod2_game_control)/launch/pacmod2_game_control.launch.xml">
+    <arg name="accel_scale_val" value="$(var accel_scale_val)"/>
+    <arg name="brake_scale_val" value="$(var brake_scale_val)"/>
+  </include>
+
+  <!-- /vehicle/status/{velocity,steering,actuation}_status for the calibrator -->
+  <include file="$(find-pkg-share gem_pacmod2_interface)/launch/gem_pacmod2_interface.launch.xml"/>
+
+  <node pkg="autoware_accel_brake_map_calibrator" exec="accel_brake_map_calibrator" name="accel_brake_map_calibrator" output="screen">
+    <param from="$(find-pkg-share gem_vehicle_launch)/config/accel_brake_map_calibrator.param.yaml"/>
+    <remap from="~/input/velocity" to="/vehicle/status/velocity_status"/>
+    <remap from="~/input/steer" to="/vehicle/status/steering_status"/>
+    <remap from="~/input/actuation_status" to="/vehicle/status/actuation_status"/>
+    <remap from="~/input/actuation_cmd" to="/control/command/actuation_cmd"/>
+    <remap from="~/input/update_map_dir" to="~/update_map_dir"/>
+    <remap from="~/output/update_suggest" to="~/update_suggest"/>
+    <remap from="~/output/update_raw_map" to="~/update_raw_map"/>
+    <remap from="~/output/debug_values" to="~/debug_values"/>
+    <remap from="~/output/current_map_error" to="~/current_map_error"/>
+    <remap from="~/output/updated_map_error" to="~/updated_map_error"/>
+    <remap from="~/output/map_error_ratio" to="~/map_error_ratio"/>
+    <param name="csv_default_map_dir" value="$(var base_map_dir)"/>
+    <param name="csv_calibrated_map_dir" value="$(var output_dir)"/>
+    <param name="output_log_file" value="$(var output_dir)/log.csv"/>
+    <param name="pedal_accel_graph_output" value="true"/>
+  </node>
+
+  <node pkg="autoware_accel_brake_map_calibrator" exec="new_accel_brake_map_server.py" name="new_accel_brake_map_server" output="screen">
+    <param name="calibration_method" value="each_cell"/>
+  </node>
+
+  <node pkg="rviz2" exec="rviz2" name="rviz2" output="screen" args="-d $(find-pkg-share autoware_accel_brake_map_calibrator)/rviz/occupancy.rviz" if="$(var rviz)"/>
+</launch>

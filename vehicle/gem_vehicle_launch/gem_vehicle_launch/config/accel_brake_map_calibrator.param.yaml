@@ -1,0 +1,24 @@
+# autoware_accel_brake_map_calibrator settings for the GEM E4 (manual joystick driving, no Autoware).
+# Same as the upstream defaults except get_pitch_method: there is no map->base_link TF without
+# Autoware localization, so pitch is not compensated -> calibrate on FLAT ground only.
+/**:
+  ros__parameters:
+    get_pitch_method: "none"
+    update_hz: 10.0
+    initial_covariance: 0.05
+    velocity_min_threshold: 0.1
+    velocity_diff_threshold: 0.556 # samples count only within +-0.556 m/s of 0, 1.39, 2.78, 4.17, 5.56 m/s
+    pedal_diff_threshold: 0.03 # samples count only within +-0.03 of a map row (0.0, 0.1, 0.2, ...)
+    max_steer_threshold: 0.2 # [rad] tire angle: drive (nearly) straight
+    max_pitch_threshold: 0.02
+    max_jerk_threshold: 0.7
+    pedal_velocity_thresh: 0.15 # move the triggers slowly
+    pedal_to_accel_delay: 0.3
+    max_accel: 5.0
+    min_accel: -5.0
+    max_data_count: 100
+    precision: 3
+    update_method: "update_offset_four_cell_around"
+    update_suggest_thresh: 0.7
+    progress_file_output: false
+    accel_brake_value_source: "status" # pedal = /vehicle/status/actuation_status (PACMod2 accel/brake_rpt output)
