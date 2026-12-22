@@ -17,6 +17,7 @@ ament_auto_find_build_dependencies()
 install(PROGRAMS
   scripts/gem_joint_state_publisher.py
   scripts/check_accel_brake_maps.py
+  scripts/build_accel_brake_maps_from_logs.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

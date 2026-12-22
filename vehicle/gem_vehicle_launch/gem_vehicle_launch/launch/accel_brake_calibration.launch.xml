@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Accel/brake map calibration for the GEM E4 by manual joystick driving. Autoware is NOT needed.
-     Starts: PACMod2 driver + joystick (gem_ws), gem_pacmod2_interface (status only, never engaged),
-     autoware_accel_brake_map_calibrator (+ RViz plugin).
-     Save maps: ros2 service call /accel_brake_map_calibrator/update_map_dir
-                tier4_vehicle_msgs/srv/UpdateAccelBrakeMap "path: '$HOME/gem_calibration'" -->
+     Starts: PACMod2 driver + joystick (gem_ws basic_launch), gem_pacmod2_interface (status only,
+     never engaged), autoware_accel_brake_map_calibrator (+ RViz).
+     output_dir/log.csv is emptied at every launch: use a new output_dir per run and copy the log.
+     Build the maps from the logs with build_accel_brake_maps_from_logs.py, not from the maps the
+     calibrator writes into output_dir (see README). -->
 <launch>
   <arg name="output_dir" default="$(env HOME)/gem_calibration"/>
   <!-- starting maps that the calibrator corrects -->
@@ -14,14 +15,17 @@
   <arg name="accel_scale_val" default="0.5"/>
   <arg name="brake_scale_val" default="1.0"/>
 
-  <!-- PACMod2 driver + joystick (same as basic_launch/dbw_joystick.launch.py) -->
-  <include file="$(find-pkg-share pacmod2_game_control)/launch/pacmod2_game_control.launch.xml">
+  <!-- PACMod2 driver + joystick (gem_ws basic_launch) -->
+  <include file="$(find-pkg-share basic_launch)/launch/dbw_joystick.launch.py">
     <arg name="accel_scale_val" value="$(var accel_scale_val)"/>
     <arg name="brake_scale_val" value="$(var brake_scale_val)"/>
   </include>
 
   <!-- /vehicle/status/{velocity,steering,actuation}_status for the calibrator -->
-  <include file="$(find-pkg-share gem_pacmod2_interface)/launch/gem_pacmod2_interface.launch.xml"/>
+  <!-- pedal status only while PACMod2 is enabled: manual-pedal driving is not recorded -->
+  <include file="$(find-pkg-share gem_pacmod2_interface)/launch/gem_pacmod2_interface.launch.xml">
+    <arg name="actuation_status_only_when_enabled" value="true"/>
+  </include>
 
   <node pkg="autoware_accel_brake_map_calibrator" exec="accel_brake_map_calibrator" name="accel_brake_map_calibrator" output="screen">
     <param from="$(find-pkg-share gem_vehicle_launch)/config/accel_brake_map_calibrator.param.yaml"/>

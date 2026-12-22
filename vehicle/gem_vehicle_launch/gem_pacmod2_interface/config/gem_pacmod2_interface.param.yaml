@@ -28,6 +28,10 @@
     emergency_brake: 0.7
     max_velocity: 5.0 # [m/s] throttle is cut at or above this speed
 
+    # true: publish /vehicle/status/actuation_status only while PACMod2 is enabled
+    # (brake_rpt.output does not follow the manual pedal). Set true by accel_brake_calibration.
+    actuation_status_only_when_enabled: false
+
     # Gear
     brake_for_shift: 0.6 # brake held while stopped and shifting
     shift_brake_threshold: 0.5 # send shift only once brake_rpt.output reaches this

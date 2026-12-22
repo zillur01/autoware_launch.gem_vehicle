@@ -86,6 +86,12 @@ class GemPacmod2Interface(Node):
         self.emergency_brake = p('emergency_brake', 0.7).value
         self.max_velocity = p('max_velocity', 5.0).value
 
+        # Publish /vehicle/status/actuation_status only while PACMod2 is enabled. In manual
+        # mode brake_rpt.output does not follow the driver's pedal, so accel/brake map
+        # calibration must not see those values (it drops pedal data older than 0.1 s).
+        self.actuation_status_only_when_enabled = \
+            p('actuation_status_only_when_enabled', False).value
+
         # gear
         self.brake_for_shift = p('brake_for_shift', 0.6).value
         self.shift_brake_threshold = p('shift_brake_threshold', 0.5).value
@@ -339,7 +345,8 @@ class GemPacmod2Interface(Node):
         act.status.accel_status = float(self.accel_rpt.output)
         act.status.brake_status = float(self.brake_rpt.output)
         act.status.steer_status = float(tire)
-        self.actuation_status_pub.publish(act)
+        if self.global_rpt.enabled or not self.actuation_status_only_when_enabled:
+            self.actuation_status_pub.publish(act)
 
         self.steering_wheel_status_pub.publish(
             SteeringWheelStatusStamped(stamp=stamp, data=float(steer_wheel)))
